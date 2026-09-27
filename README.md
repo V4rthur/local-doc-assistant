@@ -154,14 +154,17 @@ local-doc-assistant/
 │   └── ui/
 │       └── streamlit_app.py
 │
-├── eval/
-│   ├── golden_set.jsonl           # 30-50 Q/A/expected-source triples
-│   ├── run_eval.py                # Runs ragas
-│   └── reports/
+├── evals/
+│   ├── golden_qa_full.json        # 30-question hand-crafted golden set
+│   ├── golden_qa_poc.json         # 3-question POC set
+│   └── *.results.json             # RAGAS evaluation outputs
 │
 └── scripts/
     ├── check_ollama.py            # Verifies models are pulled
-    └── pull_models.sh
+    ├── pull_models.sh
+    ├── run_eval.py                # Runs RAGAS evaluation
+    ├── debug_agent.py             # Sanity-check the agent outside Streamlit
+    └── find_topic.py              # Search indexed chunks by keyword
 ```
 
 ---
@@ -194,13 +197,36 @@ All settings live in `config.yaml`. Key knobs:
 
 ## Evaluation
 
-Build a golden set at `eval/golden_set.jsonl`, then:
+Evaluated with [RAGAS](https://github.com/explodinggradients/ragas) 0.4.3 on a 30-question hand-crafted golden set covering all three departments (HR: 12, finance: 12, general safety: 6):
+
+| Metric | Score |
+|---|---|
+| Retrieval hit rate | 93.3% (28/30) |
+| Context precision | 0.71 |
+| Context recall | 0.61 |
+| Faithfulness | 0.65 |
+| Answer relevancy | 0.46 |
+| Avg query latency | 158.5s (CPU-only, Intel Iris Xe) |
+
+Reference answers were hand-crafted from actual document content. Retrieval performance is strong; generation metrics are bounded by the choice of local model (qwen2.5:7b) — see Known limitations below.
+
+Run it yourself:
 
 ```bash
-python eval/run_eval.py
+python scripts/run_eval.py evals/golden_qa_full.json
 ```
 
-Reports `faithfulness`, `answer_relevancy`, `context_precision`, and `context_recall` via [ragas](https://github.com/explodinggradients/ragas).
+Results save to `evals/golden_qa_full.results.json`.
+
+---
+
+## Known limitations
+
+- **CPU-only inference** — the generator dominates latency (~90% of query time). Expect 90-300s per answer depending on length and rewrite count.
+- **Small-model script slip** — `qwen2.5:7b` occasionally produces Chinese, Kyrgyz, or Uzbek Cyrillic when the query is in Uzbek Latin, especially under memory pressure. Language-lock prompting mitigates but doesn't eliminate.
+- **RAGAS grader JSON failures** — when scoring answers, the same small model occasionally emits malformed JSON, which lowers automated faithfulness/answer_relevancy scores by an unknowable margin. This is an eval-harness limitation, not a system quality issue.
+- **Short follow-ups (< 3 words)** — contextualization succeeds ~50% of the time on qwen 7B. When it fails, a manual join fallback preserves conversation context.
+- **Article-aware chunking edge cases** — some legal documents' internal cross-references (e.g., "as defined in Article X") are not preserved when chunks are split at article boundaries.
 
 ---
 

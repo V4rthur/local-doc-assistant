@@ -1,0 +1,20 @@
+[
+  {
+    "question": "Xodimning qanday huquqlari bor?",
+    "reference_answer": "Xodim mehnat shartnomasini tuzish, o'zgartirish va bekor qilish, mehnatni muhofaza qilish talablariga mos ish joyiga ega bo'lish, o'z vaqtida ish haqi olish va dam olish huquqlariga ega.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx"
+  },
+  {
+    "question": "Yuridik shaxslar qanday soliqlarni to'laydilar?",
+    "reference_answer": "Yuridik shaxslar foyda solig'i, qo'shilgan qiymat solig'i (QQS), mol-mulk solig'i, yer solig'i va boshqa soliqlarni to'laydilar.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx"
+  },
+  {
+    "question": "Portlovchi materiallarni saqlash qoidalari qanday?",
+    "reference_answer": "Portlovchi materiallar maxsus omborlarda, doimiy qo'riqlov ostida saqlanishi lozim. Saqlash joylarida yong'in xavfsizligi va kirish nazorati qoidalariga rioya qilinishi kerak.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf"
+  }
+]

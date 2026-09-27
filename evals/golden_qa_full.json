@@ -1,0 +1,212 @@
+[
+  { 
+    "question": "Xodimning qanday huquqlari bor?",
+    "reference_answer": "Xodim mehnat shartnomasini tuzish, o'zgartirish va bekor qilish, mehnatni muhofaza qilish talablariga mos ish joyiga ega bo'lish, o'z vaqtida ish haqi olish va dam olish huquqlariga ega.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Ish beruvchining asosiy majburiyatlari nima?",
+    "reference_answer": "Ish beruvchi xodimlar uchun mehnat sharoitlarini ta'minlash, ish haqini o'z vaqtida to'lash, mehnatni muhofaza qilish qoidalariga rioya qilish va xodimning huquqlarini hurmat qilish majburiyatlariga ega.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Mehnat shartnomasi qanday turlari mavjud?",
+    "reference_answer": "Mehnat shartnomasi noma'lum muddatga (belgilanmagan muddatga) yoki belgilangan muddatga tuzilishi mumkin.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Xodim mehnat huquqlarini himoya qilish uchun qanday choralarni ko'rishi mumkin?",
+    "reference_answer": "Xodim mehnat huquqlari buzilgan taqdirda ish beruvchi bilan muzokara olib borish, mehnat inspektsiyasiga murojaat qilish yoki sudga da'vo taqdim etish orqali huquqlarini himoya qilishi mumkin.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Haftalik dam olish kunlari qancha?",
+    "reference_answer": "Xodimga haftada kamida bir dam olish kuni beriladi, besh kunlik ish haftasida esa ikki dam olish kuni beriladi.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+    {
+    "question": "Yillik mehnat ta'tili qanday hollarda kengaytiriladi yoki qo'shimcha beriladi?",
+    "reference_answer": "Yillik mehnat ta'tili donor bo'lgan xodimlarga qon topshirilgan kun hisobiga, shuningdek qonunchilikda belgilangan boshqa hollarda kengaytiriladi yoki qo'shimcha beriladi.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Homiladorlik va tug'ish ta'tili qanday tartibda beriladi?",
+    "reference_answer": "Homilador ayolga tug'ishdan oldin va keyin qonunchilikda belgilangan muddatga homiladorlik va tug'ish ta'tili beriladi.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Ish haqi qay tartibda to'lanishi kerak?",
+    "reference_answer": "Ish haqi qonunchilikda belgilangan muddatlarda, kamida oyiga bir marta, to'liq va o'z vaqtida to'lanishi kerak.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+    {
+    "question": "Bayram kunlari arafasida ish vaqti qanday tartibga solinadi?",
+    "reference_answer": "Ishlanmaydigan bayram kunlari arafasida har kunlik ish (smenaning) davomiyligi barcha xodimlar uchun kamida bir soatga qisqartiriladi. Uzluksiz ishlaydigan tashkilotlarda ortiqcha ishlanganlik xodimga qo'shimcha dam olish vaqti berish yoki xodim roziligi bilan ish vaqtidan tashqari ish uchun belgilangan tartibda kompensatsiya qilinadi.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Mehnat shartnomasi qanday asoslarda bekor qilinadi?",
+    "reference_answer": "Mehnat shartnomasi tomonlarning kelishuvi, xodimning tashabbusi, ish beruvchining tashabbusi yoki qonunchilikda ko'zda tutilgan boshqa asoslar bo'yicha bekor qilinishi mumkin.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Sinov muddati qancha bo'lishi mumkin?",
+    "reference_answer": "Mehnat shartnomasida sinov muddati belgilanishi mumkin, uning davomiyligi qonunchilikda belgilangan chegaradan oshmasligi kerak.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "low"
+  },
+  {
+    "question": "Voyaga yetmagan xodimlarning mehnat huquqlari qanday?",
+    "reference_answer": "Voyaga yetmagan xodimlar uchun qisqartirilgan ish vaqti, imtiyozli mehnat sharoitlari va zararli ishlarda ishlash taqiqi kabi maxsus himoya qoidalari amal qiladi.",
+    "department": "hr",
+    "expected_source_file": "28.10.2022.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Yuridik shaxslar qanday soliqlarni to'laydilar?",
+    "reference_answer": "Yuridik shaxslar foyda solig'i, qo'shilgan qiymat solig'i (QQS), aksiz solig'i, mol-mulk solig'i, yer solig'i va boshqa soliqlarni to'laydilar.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Foyda solig'i stavkasi qancha?",
+    "reference_answer": "Yuridik shaxslarning foyda solig'i stavkasi Soliq kodeksida belgilangan foizga muvofiq qo'llaniladi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "low"
+  },
+    {
+    "question": "Soliqni to'lash muddati o'tkazib yuborilsa qanday oqibatlar bo'ladi?",
+    "reference_answer": "Soliqni to'lash muddatini kechiktirganlik uchun soliq to'lovchiga penya hisoblanadi va qonunchilikda belgilangan boshqa javobgarlik choralari qo'llanilishi mumkin.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Yer solig'i kimlar tomonidan to'lanadi?",
+    "reference_answer": "Yer solig'i yer uchastkasidan foydalanish huquqiga ega bo'lgan yuridik va jismoniy shaxslar tomonidan to'lanadi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Mol-mulk solig'i qanday tartibda hisoblanadi?",
+    "reference_answer": "Mol-mulk solig'i soliq to'lovchining mol-mulki qiymati asosida, Soliq kodeksida belgilangan stavkalar bo'yicha hisoblanadi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Jismoniy shaxslardan olinadigan daromad solig'i qanday tartibda to'lanadi?",
+    "reference_answer": "Jismoniy shaxslardan olinadigan daromad solig'i daromad manbaida ushlab qolinadi yoki soliq to'lovchining o'zi tomonidan e'lon qilinadi va Soliq kodeksida belgilangan stavkalarga muvofiq hisoblanadi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Soliq hisoboti qanday muddatlarda topshirilishi kerak?",
+    "reference_answer": "Soliq hisoboti Soliq kodeksida har bir soliq turi bo'yicha belgilangan muddatlarda soliq organiga topshirilishi kerak.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Soliq qonunchiligini buzganlik uchun qanday javobgarlik ko'zda tutilgan?",
+    "reference_answer": "Soliq qonunchiligini buzganlik uchun soliq to'lovchiga jarimalar, penyalar va boshqa qonunchilikda belgilangan choralar qo'llanilishi mumkin.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+    {
+    "question": "Yakka tartibdagi tadbirkor soliq bazasini qanday hisoblab chiqarishi mumkin?",
+    "reference_answer": "Yakka tartibdagi tadbirkor soliq bazasini hisoblab chiqarishning soddalashtirilgan tartibini tanlashga haqli. Soddalashtirilgan tartibdagi soliq bazasi jami daromadning 25 foizi miqdorida belgilanadi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "high"
+  },
+  {
+    "question": "Soliq imtiyozlari qaysi holatlarda beriladi?",
+    "reference_answer": "Soliq imtiyozlari Soliq kodeksida belgilangan holatlarda, ma'lum faoliyat turlari, sub'ektlar toifalari yoki hududlar uchun beriladi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Chet el investorlari uchun qanday soliq qoidalari amal qiladi?",
+    "reference_answer": "Chet el investorlari va chet el kapitali ishtirokidagi korxonalar uchun Soliq kodeksida belgilangan umumiy qoidalar va maxsus imtiyozli tartib amal qiladi.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "low"
+  },
+  {
+    "question": "Yer osti boyliklari uchun qanday soliq to'lanadi?",
+    "reference_answer": "Yer osti boyliklaridan foydalanuvchilar Soliq kodeksida belgilangan yer osti boyliklaridan foydalanganlik uchun soliqni to'laydilar.",
+    "department": "finance",
+    "expected_source_file": "30.12.2019.docx",
+    "confidence": "medium"
+  },
+  {
+    "question": "Portlovchi materiallarni saqlash qoidalari qanday?",
+    "reference_answer": "Portlovchi materiallar maxsus mo'ljallangan omborlarda, doimiy qo'riqlov ostida, xavfsizlik qoidalariga rioya qilingan holda saqlanishi lozim.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "high"
+  },
+  {
+    "question": "Portlovchi materiallarni tashish qanday tartibda amalga oshiriladi?",
+    "reference_answer": "Portlovchi materiallar maxsus transport vositalarida, qat'iy xavfsizlik qoidalariga rioya qilingan holda, tegishli ruxsatnomalar asosida tashiladi.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "medium"
+  },
+  {
+    "question": "Portlovchi materiallarni saqlash omborlariga kim kirishi mumkin?",
+    "reference_answer": "Omborlarga faqat maxsus ruxsatga va tegishli malakaga ega bo'lgan xodimlar kirishi mumkin, kirish qat'iy nazorat ostida amalga oshiriladi.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "medium"
+  },
+  {
+    "question": "Portlovchi materiallar bilan ishlash uchun xodimlarga qanday talablar qo'yiladi?",
+    "reference_answer": "Portlovchi materiallar bilan ishlaydigan xodimlar maxsus tayyorgarlikdan o'tishi, xavfsizlik qoidalarini bilishi va tegishli ruxsatnomalarga ega bo'lishi kerak.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "medium"
+  },
+    {
+    "question": "Portlovchi materiallarni qo'riqlash tartibini kim belgilaydi?",
+    "reference_answer": "Qo'riqlash turi, postlar tarkibi va soni, qurollanishi, qo'riqlash va kirish-chiqish tartibi hamda favqulodda vaziyatlarda qorovul harakatlari yuridik shaxs rahbari tomonidan ichki ishlar organlari bilan birgalikda belgilanadi.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "high"
+  },
+  {
+    "question": "Portlovchi materiallar hujjatlari qanday yuritiladi?",
+    "reference_answer": "Portlovchi materiallarni qabul qilish, saqlash, tarqatish va foydalanish bo'yicha hujjatlar belgilangan tartibda yuritilib, hisobga olinishi kerak.",
+    "department": "general",
+    "expected_source_file": "8139250.pdf",
+    "confidence": "medium"
+  }
+]

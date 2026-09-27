@@ -32,3 +32,8 @@ streamlit>=1.39.0
 # Utilities
 python-dotenv>=1.0.0
 tqdm>=4.66.0
+datasets==5.0.1
+ragas==0.4.3
+scikit-network==0.33.5
+
+
