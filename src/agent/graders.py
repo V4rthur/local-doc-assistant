@@ -9,6 +9,7 @@ Each grader:
 If validation fails twice, we default to a safe answer (usually "no" — better
 to retry a query than to accept unverified relevance/grounding).
 """
+import os
 import json
 import re
 from typing import Literal
@@ -20,6 +21,8 @@ import asyncio
 from src.config import CFG
 from src.agent import prompts
 
+
+_OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 # ---------------- Pydantic schemas ----------------
 
@@ -57,11 +60,12 @@ def _grader_llm() -> ChatOllama:
     the last call, so grader-to-grader hops don't pay the reload penalty.
     """
     return ChatOllama(
-        model=CFG.models.grader,
-        temperature=0.0,
-        num_predict=200,
+        model=CFG.models.generator,
+        temperature=0.1,
+        num_predict=1024,
         num_ctx=4096,
         keep_alive="10m",
+        base_url= _OLLAMA_BASE_URL,   # NEW
     )
 
 

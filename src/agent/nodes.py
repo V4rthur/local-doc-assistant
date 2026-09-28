@@ -3,6 +3,7 @@
 Each node is a function: AgentState -> partial AgentState (dict of updates).
 Nodes don't loop or branch themselves — that's the graph's job.
 """
+import os
 from langchain_ollama import ChatOllama
 
 from src.config import CFG
@@ -12,6 +13,7 @@ from src.indexing.metadata import build_access_filter
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.reranker import Reranker
 
+_OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 # ---------------- Lazy singletons ----------------
 # We build these once and reuse across turns. Loading the reranker is expensive.
@@ -45,6 +47,7 @@ def _generator_llm() -> ChatOllama:
         num_predict=1024,
         num_ctx=4096,
         keep_alive="10m",
+        base_url=_OLLAMA_BASE_URL,   # NEW
     )
 
 
@@ -171,17 +174,27 @@ def rewrite_query_node(state: AgentState) -> dict:
 
 
 def generate_node(state: AgentState) -> dict:
-    """Write the answer from the relevant chunks."""
+    """Write the answer from the relevant chunks, streaming tokens as they arrive.
+
+    We use llm.stream() and accumulate — the final full answer goes into state,
+    but Streamlit can subscribe to graph events to see partial output live.
+    """
     passages = prompts.format_passages(state["relevant"])
     prompt = prompts.GENERATE_ANSWER_PROMPT.format(
-        query=state["original_query"],   # answer the ORIGINAL question, not the rewrite
+        query=state["original_query"],
         passages=passages,
     )
-    response = _generator_llm().invoke(prompt)
-    answer = response.content if hasattr(response, "content") else str(response)
+
+    llm = _generator_llm()
+    chunks = []
+    for chunk in llm.stream(prompt):
+        content = chunk.content if hasattr(chunk, "content") else str(chunk)
+        chunks.append(content)
+
+    answer = "".join(chunks).strip()
 
     return {
-        "answer": answer.strip(),
+        "answer": answer,
         "generation_count": state.get("generation_count", 0) + 1,
         "grader_notes": state.get("grader_notes", []) + [
             f"generate: attempt {state.get('generation_count', 0) + 1}, {len(answer)} chars"

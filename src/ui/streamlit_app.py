@@ -224,12 +224,39 @@ def main() -> None:
         t0 = time.time()
         graph = get_graph()
         try:
-            final_state = graph.invoke(initial_state(
-                query,
-                user_department=settings["department"],
-                user_clearance=settings["clearance"],
-                conversation_history=history,   # NEW
-            ))
+            # Stream graph events — get intermediate state updates as they happen
+            live_answer = st.empty()
+            live_status = st.empty()
+            current_node = None
+            accumulated_answer = ""
+            final_state = None
+
+            for event in graph.stream(
+                initial_state(
+                    query,
+                    user_department=settings["department"],
+                    user_clearance=settings["clearance"],
+                    conversation_history=history,
+                ),
+                stream_mode="values",  # get full state after each node
+            ):
+                final_state = event
+
+                # Show current node in status area
+                notes = event.get("grader_notes", [])
+                if notes and notes[-1] != current_node:
+                    current_node = notes[-1]
+                    live_status.caption(f"🔄 {current_node}")
+
+                # If we have an answer forming, show it
+                current_answer = event.get("answer", "")
+                if current_answer and current_answer != accumulated_answer:
+                    accumulated_answer = current_answer
+                    live_answer.markdown(accumulated_answer)
+            # Clean up live containers — the final render below shows the answer properly
+            live_answer.empty()
+            live_status.empty()  # clear the "current node" caption
+
         except Exception as e:
             placeholder.error(f"Agent failed: {e}")
             return

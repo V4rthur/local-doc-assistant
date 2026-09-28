@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.git/
+.pytest_cache/
+data/indexes/
+logs/
+evals/*.agent_runs.json
+.env
+*.log
+node_modules/

@@ -193,8 +193,6 @@ All settings live in `config.yaml`. Key knobs:
 - `retrieval.top_k_*` — how many candidates each stage keeps
 - `agent.max_query_rewrites` / `max_generation_retries` — loop caps
 
----
-
 ## Evaluation
 
 Evaluated with [RAGAS](https://github.com/explodinggradients/ragas) 0.4.3 on a 30-question hand-crafted golden set covering all three departments (HR: 12, finance: 12, general safety: 6):
@@ -218,7 +216,6 @@ python scripts/run_eval.py evals/golden_qa_full.json
 
 Results save to `evals/golden_qa_full.results.json`.
 
----
 
 ## Known limitations
 
@@ -228,7 +225,6 @@ Results save to `evals/golden_qa_full.results.json`.
 - **Short follow-ups (< 3 words)** — contextualization succeeds ~50% of the time on qwen 7B. When it fails, a manual join fallback preserves conversation context.
 - **Article-aware chunking edge cases** — some legal documents' internal cross-references (e.g., "as defined in Article X") are not preserved when chunks are split at article boundaries.
 
----
 
 ## Troubleshooting
 
@@ -239,3 +235,15 @@ Results save to `evals/golden_qa_full.results.json`.
 **Slow reranker on first use** — the model (~1.2 GB) downloads from HuggingFace. Subsequent runs use the cache.
 
 **Out-of-memory during generation** — lower `retrieval.top_k_after_rerank` in `config.yaml`, or switch `models.generator` to a smaller model like `qwen2.5:3b-instruct`.
+
+## Generator model selection
+
+We evaluated three local candidates for the answer generator on Uzbek Latin output:
+
+| Model | Language stability | Grammar | Domain accuracy | Verdict |
+|---|---|---|---|---|
+| qwen2.5:7b-instruct | ~60% (slips to CN) | Correct when in Uzbek | Understands legal terms | **Chosen** |
+| aya:8b | ~90% Uzbek Latin | Broken constructions | Misuses legal terms | Rejected |
+| aya-expanse:8b | Mixes Ru/Uz/Ky | Confuses topics | Misreads questions | Rejected |
+
+qwen2.5:7b was chosen because its Uzbek, when produced, is grammatically correct and semantically faithful to source passages. Its occasional script slip is visible (users see Chinese characters) so failures are recoverable via retry, unlike Aya's fluent-looking but incorrect outputs.

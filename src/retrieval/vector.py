@@ -1,4 +1,5 @@
 """Vector-only retrieval from Chroma."""
+import os
 from typing import Any
 
 from langchain_ollama import OllamaEmbeddings
@@ -6,6 +7,7 @@ from langchain_ollama import OllamaEmbeddings
 from src.config import CFG
 from src.indexing.vector_store import VectorStore
 
+_OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 class RetrievedChunk:
     """A retrieved chunk with its content, metadata, and per-retriever score."""
@@ -31,7 +33,7 @@ class VectorRetriever:
         # Reuse the same VectorStore singleton pattern
         self._store = VectorStore()
         self._collection = self._store._collection  # direct access for query
-        self._embedder = OllamaEmbeddings(model=CFG.models.embedder)
+        self._embedder = OllamaEmbeddings(model=CFG.models.embedder, base_url=_OLLAMA_BASE_URL)
 
     def search(
         self,
@@ -62,7 +64,7 @@ class VectorRetriever:
         ids = raw["ids"][0]
         docs = raw["documents"][0]
         metas = raw["metadatas"][0]
-        dists = raw["distances"][0]   # cosine distance: lower = better
+        dists = raw["distances"][0]  # cosine distance: lower = better
 
         # Convert distance → similarity score (higher = better) for uniform sorting
         results = [
@@ -70,9 +72,8 @@ class VectorRetriever:
                 chunk_id=cid,
                 content=doc,
                 metadata=meta,
-                score=1.0 - dist,     # cosine similarity from cosine distance
+                score=1.0 - dist,  # cosine similarity from cosine distance
                 source="vector",
-            )
-            for cid, doc, meta, dist in zip(ids, docs, metas, dists)
+            ) for cid, doc, meta, dist in zip(ids, docs, metas, dists)
         ]
         return results
