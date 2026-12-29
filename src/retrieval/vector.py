@@ -31,7 +31,11 @@ class VectorRetriever:
         # Reuse the same VectorStore singleton pattern
         self._store = VectorStore()
         self._collection = self._store._collection  # direct access for query
-        self._embedder = OllamaEmbeddings(model=CFG.models.embedder, base_url=OLLAMA_BASE_URL)
+        # num_gpu=0: a short query embeds just as fast on CPU, and on a small GPU
+        # this model can evict the generator, costing a reload per question
+        self._embedder = OllamaEmbeddings(
+            model=CFG.models.embedder, base_url=OLLAMA_BASE_URL, num_gpu=0
+        )
 
     def search(
         self,

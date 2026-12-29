@@ -58,7 +58,7 @@ _MIXED_WORD = re.compile(r"[A-Za-z][\u0400-\u04ff]|[\u0400-\u04ff][A-Za-z]")
 
 
 def has_script_slip(question: str, answer: str) -> bool:
-    """True if the answer drifted out of the question's alphabet.
+    """True if the answer drifted out of the question's alphabet, or into English.
 
     Cheap and deterministic, so it runs even when the LLM graders are skipped.
     """
@@ -66,6 +66,8 @@ def has_script_slip(question: str, answer: str) -> bool:
         return True
     if _CYRILLIC.search(question):
         return False
+    if prompts.is_english(answer) and not prompts.is_english(question):
+        return True
     letters = sum(c.isalpha() for c in answer)
     # 20% leaves room for a short quoted Russian term
     return len(_CYRILLIC.findall(answer)) > 0.2 * letters

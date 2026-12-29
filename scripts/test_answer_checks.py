@@ -23,6 +23,8 @@ for bad in ["Иш берувчи тўғрилошида манфияларiga eg
 assert not nodes.has_script_slip(LATIN_Q, "Ish beruvchi quyidagi huquqlarga ega [1].")
 assert not nodes.has_script_slip("Какие права у работника?", "Работник имеет право на отпуск [1].")
 assert not nodes.has_script_slip(LATIN_Q, "")
+assert nodes.has_script_slip(LATIN_Q, "If the collection period is exceeded, the payer has the right [1].")
+assert not nodes.has_script_slip("What are the rights of an employee?", "The employee has the right to rest [1].")
 
 # Each question gets the rule for its own language
 for question, expected in [

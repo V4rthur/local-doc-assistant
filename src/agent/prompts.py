@@ -56,33 +56,14 @@ Do not include any text outside the JSON object."""
 
 # ---------------- Answer generator ----------------
 
-GENERATE_ANSWER_PROMPT = """You are a document assistant answering questions strictly from provided source passages.
-
-CRITICAL LANGUAGE RULE — THIS IS THE MOST IMPORTANT RULE:
-- Detect the language of the QUESTION below.
-- Your ENTIRE answer MUST be in that exact language.
-- If the question is in Uzbek Latin script → answer entirely in Uzbek Latin script.
-- If the question is in Russian → answer entirely in Russian.
-- If the question is in English → answer entirely in English.
-- NEVER include Chinese characters (中文) in your answer. NEVER.
-- NEVER mix languages within the answer. If the question is Uzbek, every sentence, every bullet, every word must be Uzbek.
-- If you feel tempted to write in Chinese or English when the question was Uzbek, STOP and rewrite in Uzbek.
-
-STRICT CONTENT RULES:
-1. Answer ONLY from the passages below. If they do not contain the answer, say so plainly in the user's language.
-2. Cite sources inline like [1], [2] using the numbers shown next to each passage.
-3. Be concise and factual. Do not add background the passages don't mention.
-4. If passages contradict, note the disagreement and cite both.
-5. Do NOT repeat the same heading multiple times. Structure your answer once, cleanly.
-
-QUESTION:
-{query}
+# Keep this short: on CPU every 100 tokens cost about 6 s to read, and a longer
+# rule list made qwen2.5:7b skip items. language_rule() is appended after it.
+GENERATE_ANSWER_PROMPT = """Answer the question using only the passages below. If they do not contain the answer, say so. Name every item the passages list. If passages contradict, say so. Be concise and cite passages inline like [1].
 
 PASSAGES:
 {passages}
 
-Now write your answer, IN THE SAME LANGUAGE AS THE QUESTION.
-If the question is Uzbek, your first word must be Uzbek. Every following word must be Uzbek."""
+QUESTION: {query}"""
 
 
 # Telling the model to "detect the language" is not enough: qwen2.5:7b drifts into
@@ -92,18 +73,22 @@ _ENGLISH_WORDS = re.compile(
 )
 
 
+def is_english(text: str) -> bool:
+    return bool(_ENGLISH_WORDS.search(text))
+
+
 def language_rule(question: str) -> str:
     """Closing prompt line that names the answer language."""
     if re.search(r"[\u0400-\u04ff]", question):
         if re.search("[ўқғҳ]", question.lower()):  # Uzbek Cyrillic, not Russian
             return "\n\nЖавобни фақат ўзбек тилида, кирилл алифбосида ёзинг."
         return "\n\nОтвечайте только на русском языке, кириллицей. Переведите узбекские отрывки на русский."
-    if _ENGLISH_WORDS.search(question):
+    if is_english(question):
         return "\n\nThe question is in English, so answer in English, translating the passages."
     # Wording matters: a shorter Uzbek-only version made the model stop after the heading
     return (
-        "\n\nUse the Latin alphabet only. If the question is Uzbek: "
-        "javobni faqat lotin alifbosida yozing, kirill harflaridan foydalanmang."
+        "\n\nUse the Latin alphabet only. The question is in Uzbek: "
+        "javobni faqat o'zbek tilida, lotin alifbosida yozing, kirill harflaridan foydalanmang."
     )
 
 

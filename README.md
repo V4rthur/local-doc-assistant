@@ -232,6 +232,8 @@ Results save to `evals/golden_qa_full.results.json`.
 
 **PowerShell blocks `Activate.ps1`** — see step 2 above (`Set-ExecutionPolicy`).
 
+**Slow answers on a laptop without a dedicated GPU** — Ollama ignores integrated GPUs by default. Set the user environment variables `OLLAMA_VULKAN=1` and `OLLAMA_IGPU_ENABLE=1`, then restart Ollama; `ollama ps` should show `100% GPU`. On an Intel Iris Xe the first word came about twice as fast, but writing is slower (1.8 vs 3 tokens/s), so long answers can take longer overall.
+
 **Slow reranker on first use** — the model (~1.2 GB) downloads from HuggingFace. Subsequent runs use the cache.
 
 **Out-of-memory during generation** — lower `retrieval.top_k_after_rerank` in `config.yaml`, or switch `models.generator` to a smaller model like `qwen2.5:3b-instruct`.

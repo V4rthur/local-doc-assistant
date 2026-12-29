@@ -231,28 +231,31 @@ def main() -> None:
             accumulated_answer = ""
             final_state = None
 
-            for event in graph.stream(
+            for mode, event in graph.stream(
                 initial_state(
                     query,
                     user_department=settings["department"],
                     user_clearance=settings["clearance"],
                     conversation_history=history,
                 ),
-                stream_mode="values",  # get full state after each node
+                # values: full state after each node; messages: LLM tokens as they arrive
+                stream_mode=["values", "messages"],
             ):
+                if mode == "messages":
+                    token, meta = event
+                    if meta.get("langgraph_node") == "generate":
+                        accumulated_answer += token.content
+                        live_answer.markdown(accumulated_answer)
+                    continue
+
                 final_state = event
+                accumulated_answer = ""  # a retry starts a fresh draft
 
                 # Show current node in status area
                 notes = event.get("grader_notes", [])
                 if notes and notes[-1] != current_node:
                     current_node = notes[-1]
                     live_status.caption(f"🔄 {current_node}")
-
-                # If we have an answer forming, show it
-                current_answer = event.get("answer", "")
-                if current_answer and current_answer != accumulated_answer:
-                    accumulated_answer = current_answer
-                    live_answer.markdown(accumulated_answer)
             # Clean up live containers — the final render below shows the answer properly
             live_answer.empty()
             live_status.empty()  # clear the "current node" caption
