@@ -33,6 +33,25 @@ for question, expected in [
 ]:
     assert expected in prompts.language_rule(question), question
 
+# "Which kinds of X" questions also search for the article that lists them
+assert nodes.kinds_heading("Yuridik shaxslar qanday soliqlarni to'laydilar?") == "soliqlarning turlari"
+assert nodes.kinds_heading("Qanday ta'tillar bor?") == "ta'tillarning turlari"
+for other in ["Xodimning qanday huquqlari bor?", "Hisobot qanday muddatlarda topshiriladi?", "Xodimning huquqlari nima?"]:
+    assert nodes.kinds_heading(other) is None, other
+
+# ...and put it first, unless it scores too low to trust
+for listing_score, expected in [(0.95, ["b", "a"]), (0.3, ["a", "b"])]:
+    found = {
+        "qanday soliqlar bor": [SimpleNamespace(chunk_id="a", score=0.99), SimpleNamespace(chunk_id="b", score=0.2)],
+        "soliqlarning turlari": [SimpleNamespace(chunk_id="b", score=listing_score)],
+    }
+    with patch.object(nodes, "_hybrid_retriever"), patch.object(nodes, "_reranker_instance") as reranker:
+        reranker.return_value.rerank.side_effect = lambda query, _, top_k=None: found[query]
+        result = nodes.retrieve_node(
+            {"current_query": "qanday soliqlar bor", "user_department": "finance", "user_clearance": "internal"}
+        )
+    assert [c.chunk_id for c in result["retrieved"]] == expected
+
 # Routing: a slip is retried even with high confidence, then gives up at the cap
 state = {"high_confidence": True, "script_ok": False, "generation_count": 1}
 assert _decide_after_generation(state) == "generate"

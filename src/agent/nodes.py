@@ -71,6 +71,21 @@ def has_script_slip(question: str, answer: str) -> bool:
     return len(_CYRILLIC.findall(answer)) > 0.2 * letters
 
 
+# ---------------- "Which kinds" questions ----------------
+
+_WHICH_KINDS = re.compile(r"\b(?:qanday|qaysi)\s+([\w'ʻʼ‘’]+lar)(?:ni)?\b", re.IGNORECASE)
+
+
+def kinds_heading(query: str) -> str | None:
+    """'qanday soliqlarni ...' -> 'soliqlarning turlari', the way codes title such articles.
+
+    Search and reranker favour passages that repeat the question's other words
+    ("yuridik shaxslar") and miss the article that lists the kinds.
+    """
+    match = _WHICH_KINDS.search(query)
+    return f"{match.group(1)}ning turlari" if match else None
+
+
 # ---------------- Nodes ----------------
 
 def retrieve_node(state: AgentState) -> dict:
@@ -87,10 +102,19 @@ def retrieve_node(state: AgentState) -> dict:
     reranker = _reranker_instance()
     reranked = reranker.rerank(query, fused)
 
+    heading = kinds_heading(query)
+    if heading:
+        listing = reranker.rerank(heading, hybrid.search(heading, where=where), top_k=1)
+        if listing and listing[0].score >= CFG.agent.reranker_accept_threshold:
+            # First, because the generator leans on passage [1]
+            rest = [c for c in reranked if c.chunk_id != listing[0].chunk_id]
+            reranked = (listing + rest)[:CFG.retrieval.top_k_after_rerank]
+
     return {
         "retrieved": reranked,
         "grader_notes": state.get("grader_notes", []) + [
             f"retrieve: fused={len(fused)}, reranked={len(reranked)}"
+            + (f", also searched '{heading}'" if heading else "")
         ],
     }
 
