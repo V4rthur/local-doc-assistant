@@ -6,7 +6,7 @@ import chromadb
 from chromadb.config import Settings
 from langchain_ollama import OllamaEmbeddings
 
-from src.config import CFG
+from src.config import CFG, OLLAMA_BASE_URL
 from src.ingestion.chunker import Chunk
 from src.indexing.metadata import chunk_to_metadata
 
@@ -29,7 +29,7 @@ class VectorStore:
             metadata={"hnsw:space": "cosine"},
         )
         # Ollama-backed embedder (bge-m3 for multilingual Uz/Ru/En)
-        self._embedder = OllamaEmbeddings(model=CFG.models.embedder)
+        self._embedder = OllamaEmbeddings(model=CFG.models.embedder, base_url=OLLAMA_BASE_URL)
 
     def add_chunks(
         self,

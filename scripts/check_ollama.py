@@ -4,9 +4,9 @@ import requests
 
 # Add project root to path so we can import from src/
 sys.path.insert(0, ".")
-from src.config import CFG
+from src.config import CFG, OLLAMA_BASE_URL
 
-OLLAMA_URL = "http://localhost:11434"
+OLLAMA_URL = OLLAMA_BASE_URL
 
 
 def check_ollama_running() -> bool:

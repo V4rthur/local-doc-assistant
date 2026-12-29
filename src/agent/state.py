@@ -32,6 +32,7 @@ class AgentState(TypedDict, total=False):
     generation_count: int  # How many times we've generated (cap: config.agent.max_generation_retries)
 
     # --- Quality checks ---
+    script_ok: bool  # Answer written in the question's alphabet?
     hallucination_ok: bool  # Answer grounded in retrieved chunks?
     answer_ok: bool  # Answer actually addresses the question?
     grader_notes: list[str]  # For audit + UI transparency

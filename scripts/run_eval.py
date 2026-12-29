@@ -35,7 +35,7 @@ from ragas.metrics import (
 )
 from ragas.run_config import RunConfig
 
-from src.config import CFG
+from src.config import CFG, OLLAMA_BASE_URL
 from src.agent.graph import build_graph
 from src.agent.state import initial_state
 
@@ -117,8 +117,9 @@ def main():
         num_ctx=4096,
         keep_alive="10m",
         format="json",         # NEW — force JSON output
+        base_url=OLLAMA_BASE_URL,
     )
-    ollama_emb = OllamaEmbeddings(model=CFG.models.embedder)
+    ollama_emb = OllamaEmbeddings(model=CFG.models.embedder, base_url=OLLAMA_BASE_URL)
 
     ragas_llm = LangchainLLMWrapper(ollama_llm)
     ragas_emb = LangchainEmbeddingsWrapper(ollama_emb)

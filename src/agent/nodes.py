@@ -3,17 +3,16 @@
 Each node is a function: AgentState -> partial AgentState (dict of updates).
 Nodes don't loop or branch themselves — that's the graph's job.
 """
-import os
+import re
 from langchain_ollama import ChatOllama
 
-from src.config import CFG
+from src.config import CFG, OLLAMA_BASE_URL
 from src.agent import graders, prompts
 from src.agent.state import AgentState
 from src.indexing.metadata import build_access_filter
 from src.retrieval.hybrid import HybridRetriever
 from src.retrieval.reranker import Reranker
 
-_OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 # ---------------- Lazy singletons ----------------
 # We build these once and reuse across turns. Loading the reranker is expensive.
@@ -47,8 +46,29 @@ def _generator_llm() -> ChatOllama:
         num_predict=1024,
         num_ctx=4096,
         keep_alive="10m",
-        base_url=_OLLAMA_BASE_URL,   # NEW
+        base_url=OLLAMA_BASE_URL,
     )
+
+
+# ---------------- Script check ----------------
+
+_CYRILLIC = re.compile(r"[\u0400-\u04ff]")
+_CJK = re.compile(r"[\u4e00-\u9fff]")
+_MIXED_WORD = re.compile(r"[A-Za-z][\u0400-\u04ff]|[\u0400-\u04ff][A-Za-z]")
+
+
+def has_script_slip(question: str, answer: str) -> bool:
+    """True if the answer drifted out of the question's alphabet.
+
+    Cheap and deterministic, so it runs even when the LLM graders are skipped.
+    """
+    if _CJK.search(answer) or _MIXED_WORD.search(answer):
+        return True
+    if _CYRILLIC.search(question):
+        return False
+    letters = sum(c.isalpha() for c in answer)
+    # 20% leaves room for a short quoted Russian term
+    return len(_CYRILLIC.findall(answer)) > 0.2 * letters
 
 
 # ---------------- Nodes ----------------
@@ -145,6 +165,10 @@ def grade_docs_node(state: AgentState) -> dict:
         top_score = scores[0]
         median_score = scores[len(scores) // 2]
         high_conf = top_score >= 0.9 and median_score >= 0.6
+    # A rewritten follow-up can carry the previous question's text, so its scores
+    # may reflect the old topic. Always grade those answers.
+    if state["contextualized_query"] != state["original_query"]:
+        high_conf = False
 
     return {
         "relevant": accepted,
@@ -179,11 +203,13 @@ def generate_node(state: AgentState) -> dict:
     We use llm.stream() and accumulate — the final full answer goes into state,
     but Streamlit can subscribe to graph events to see partial output live.
     """
+    question = state["contextualized_query"]
     passages = prompts.format_passages(state["relevant"])
     prompt = prompts.GENERATE_ANSWER_PROMPT.format(
-        query=state["original_query"],
+        query=question,
         passages=passages,
     )
+    prompt += prompts.language_rule(state["original_query"])
 
     llm = _generator_llm()
     chunks = []
@@ -192,12 +218,15 @@ def generate_node(state: AgentState) -> dict:
         chunks.append(content)
 
     answer = "".join(chunks).strip()
+    script_ok = not has_script_slip(state["original_query"], answer)
 
     return {
         "answer": answer,
+        "script_ok": script_ok,
         "generation_count": state.get("generation_count", 0) + 1,
         "grader_notes": state.get("grader_notes", []) + [
             f"generate: attempt {state.get('generation_count', 0) + 1}, {len(answer)} chars"
+            + ("" if script_ok else " [wrong script]")
         ],
     }
 
@@ -217,7 +246,7 @@ def grade_hallucination_node(state: AgentState) -> dict:
 
 def grade_answer_node(state: AgentState) -> dict:
     """Check whether the answer actually addresses the question."""
-    verdict = graders.grade_addresses(state["original_query"], state["answer"])
+    verdict = graders.grade_addresses(state["contextualized_query"], state["answer"])
     ok = verdict.addresses == "yes"
     return {
         "answer_ok": ok,
@@ -301,6 +330,16 @@ def finalize_no_docs(state: AgentState) -> dict:
 
 def finalize_gen_limit(state: AgentState) -> dict:
     """Generation kept failing quality checks — ship whatever we have with a note."""
+    if not state.get("script_ok", True):
+        return {
+            "answer": (
+                "Kechirasiz, javobni to'g'ri shakllantira olmadim. "
+                "Iltimos, savolni qayta so'rang yoki quyidagi manbalarga qarang.\n\n"
+                "(Sorry, I couldn't produce a readable answer. "
+                "Please ask again or check the sources below.)"
+            ),
+            "final_reason": "script_slip",
+        }
     return {"final_reason": "gen_limit"}
 
 def contextualize_node(state: AgentState) -> dict:

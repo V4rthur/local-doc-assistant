@@ -5,6 +5,8 @@ to work in the QUERY's language. Legal QA needs answers in the user's own
 tongue, and Uzbek/Russian/English models handle this well when told plainly.
 """
 
+import re
+
 # ---------------- Document relevance grader ----------------
 
 DOC_RELEVANCE_PROMPT = """You are grading a document passage against a user's question.
@@ -81,6 +83,28 @@ PASSAGES:
 
 Now write your answer, IN THE SAME LANGUAGE AS THE QUESTION.
 If the question is Uzbek, your first word must be Uzbek. Every following word must be Uzbek."""
+
+
+# Telling the model to "detect the language" is not enough: qwen2.5:7b drifts into
+# broken Cyrillic for all three languages. Naming the language outright fixes it.
+_ENGLISH_WORDS = re.compile(
+    r"\b(the|what|which|who|how|when|where|why|is|are|does|of|and|about)\b", re.IGNORECASE
+)
+
+
+def language_rule(question: str) -> str:
+    """Closing prompt line that names the answer language."""
+    if re.search(r"[\u0400-\u04ff]", question):
+        if re.search("[ўқғҳ]", question.lower()):  # Uzbek Cyrillic, not Russian
+            return "\n\nЖавобни фақат ўзбек тилида, кирилл алифбосида ёзинг."
+        return "\n\nОтвечайте только на русском языке, кириллицей. Переведите узбекские отрывки на русский."
+    if _ENGLISH_WORDS.search(question):
+        return "\n\nThe question is in English, so answer in English, translating the passages."
+    # Wording matters: a shorter Uzbek-only version made the model stop after the heading
+    return (
+        "\n\nUse the Latin alphabet only. If the question is Uzbek: "
+        "javobni faqat lotin alifbosida yozing, kirill harflaridan foydalanmang."
+    )
 
 
 # ---------------- Hallucination grader ----------------

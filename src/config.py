@@ -1,4 +1,5 @@
 """Loads config.yaml and validates it with pydantic."""
+import os
 from pathlib import Path
 from typing import List
 import yaml
@@ -82,3 +83,6 @@ def load_config(path: str | Path = "config.yaml") -> Config:
 
 # Singleton — import this everywhere
 CFG = load_config()
+
+# Every Ollama client must use this: in Docker, Ollama is not on localhost
+OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")

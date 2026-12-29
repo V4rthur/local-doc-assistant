@@ -1,13 +1,11 @@
 """Vector-only retrieval from Chroma."""
-import os
 from typing import Any
 
 from langchain_ollama import OllamaEmbeddings
 
-from src.config import CFG
+from src.config import CFG, OLLAMA_BASE_URL
 from src.indexing.vector_store import VectorStore
 
-_OLLAMA_BASE_URL = os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434")
 
 class RetrievedChunk:
     """A retrieved chunk with its content, metadata, and per-retriever score."""
@@ -33,7 +31,7 @@ class VectorRetriever:
         # Reuse the same VectorStore singleton pattern
         self._store = VectorStore()
         self._collection = self._store._collection  # direct access for query
-        self._embedder = OllamaEmbeddings(model=CFG.models.embedder, base_url=_OLLAMA_BASE_URL)
+        self._embedder = OllamaEmbeddings(model=CFG.models.embedder, base_url=OLLAMA_BASE_URL)
 
     def search(
         self,

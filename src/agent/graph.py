@@ -4,7 +4,7 @@ Flow:
     START → retrieve → grade_docs → [decide]
                                      ├→ rewrite → retrieve  (if not enough relevant AND retries left)
                                      ├→ no_docs → finalize_no_docs → END
-                                     └→ generate → hallucination → [gate]
+                                     └→ generate → [script check, retry] → hallucination → [gate]
                                                                     ├→ regenerate (if fail AND retries left)
                                                                     └→ answer_relevance → [gate]
                                                                                           ├→ rewrite (if fail AND rewrites left)
@@ -51,7 +51,12 @@ def _decide_after_answer(state: AgentState) -> str:
     return "finalize"  # ship the answer even if imperfect — better than nothing
 
 def _decide_after_generation(state: AgentState) -> str:
-    """After generation: skip the two grader checks if we had high-confidence retrieval."""
+    """After generation: retry on a script slip; otherwise skip the two grader
+    checks if we had high-confidence retrieval."""
+    if not state.get("script_ok", True):
+        if state.get("generation_count", 0) < CFG.agent.max_generation_retries + 1:
+            return "generate"
+        return "finalize_gen_limit"
     if state.get("high_confidence", False):
         return "finalize"
     return "grade_hallucination"
@@ -92,6 +97,8 @@ def build_graph():
         {
             "grade_hallucination": "grade_hallucination",
             "finalize": "finalize",
+            "generate": "generate",
+            "finalize_gen_limit": "finalize_gen_limit",
         },
     )
 
