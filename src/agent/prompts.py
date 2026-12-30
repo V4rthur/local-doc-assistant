@@ -132,6 +132,20 @@ Respond with a JSON object:
 Do not include any text outside the JSON object."""
 
 
+def drop_other_payer(question: str, passages: str) -> str:
+    """Remove list items levied on individuals from questions about companies, and vice versa.
+
+    17-modda lists every tax in the country. qwen2.5:7b copies the whole list
+    whatever the prompt says, so the wrong payer's items must not reach it.
+    """
+    q = question.lower()
+    company, person = "yuridik shaxs" in q, "jismoniy shaxs" in q
+    if company == person:
+        return passages
+    other = "jismoniy" if company else "yuridik"
+    return re.sub(rf"^{other} shaxslardan olinadigan [^\n]*;\n", "", passages, flags=re.MULTILINE | re.IGNORECASE)
+
+
 def format_passages(chunks: list) -> str:
     """Render retrieved chunks for insertion into a prompt.
 

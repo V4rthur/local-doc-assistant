@@ -230,7 +230,7 @@ def generate_node(state: AgentState) -> dict:
     but Streamlit can subscribe to graph events to see partial output live.
     """
     question = state["contextualized_query"]
-    passages = prompts.format_passages(state["relevant"])
+    passages = prompts.drop_other_payer(question, prompts.format_passages(state["relevant"]))
     prompt = prompts.GENERATE_ANSWER_PROMPT.format(
         query=question,
         passages=passages,

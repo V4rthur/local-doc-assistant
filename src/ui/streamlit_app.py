@@ -293,7 +293,8 @@ def main() -> None:
         flagged=False,
     )
 
-    render_assistant_message(msg, settings, len(st.session_state.messages) - 1)
+    # Redraw from history: rendering here would leave the live bubble above, empty
+    st.rerun()
 
 
 if __name__ == "__main__":

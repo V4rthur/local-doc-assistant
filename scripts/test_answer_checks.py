@@ -54,6 +54,12 @@ for listing_score, expected in [(0.95, ["b", "a"]), (0.3, ["a", "b"])]:
         )
     assert [c.chunk_id for c in result["retrieved"]] == expected
 
+# Taxes on individuals stay out of company questions, and only those lines go
+taxes = "foyda soligʻi;\njismoniy shaxslardan olinadigan daromad soligʻi;\nyer soligʻi;\n"
+assert prompts.drop_other_payer("Yuridik shaxslar qanday soliqlarni to'laydilar?", taxes) == "foyda soligʻi;\nyer soligʻi;\n"
+for other in ["Jismoniy shaxslar qanday soliq to'laydi?", "Qanday soliqlar bor?", "Yuridik va jismoniy shaxslar, yuridik shaxslar soliqlari?"]:
+    assert prompts.drop_other_payer(other, taxes) == taxes, other
+
 # Routing: a slip is retried even with high confidence, then gives up at the cap
 state = {"high_confidence": True, "script_ok": False, "generation_count": 1}
 assert _decide_after_generation(state) == "generate"
