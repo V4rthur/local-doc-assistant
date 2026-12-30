@@ -11,7 +11,6 @@ block kind, and a stable chunk_id for citation.
 """
 import hashlib
 import re
-from typing import Iterable
 
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pydantic import BaseModel, Field
@@ -198,10 +197,3 @@ def _make_chunk(
         language_hint=doc.language_hint,
         token_estimate=max(1, len(content) // 4),  # rough: 4 chars ≈ 1 token
     )
-
-def chunk_documents(docs: Iterable[Document]) -> list[Chunk]:
-    """Convenience: chunk many documents at once."""
-    all_chunks: list[Chunk] = []
-    for doc in docs:
-        all_chunks.extend(chunk_document(doc))
-    return all_chunks

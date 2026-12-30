@@ -1,7 +1,7 @@
 """Run ragas evaluation over the agent using a golden Q&A set.
 
 Usage:
-    python scripts/run_eval.py evals/golden_qa_poc.json
+    python scripts/run_eval.py evals/golden_qa_full.json
 
 For each question:
   1. Run the agent (contextualize -> retrieve -> grade -> generate)

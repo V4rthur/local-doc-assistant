@@ -57,7 +57,5 @@ huggingface/
 .streamlit/secrets.toml
 
 # ==================== Evaluation ====================
-eval/reports/*
-!eval/reports/.gitkeep
 # Ragas eval agent-run caches (regenerable)
 evals/*.agent_runs.json

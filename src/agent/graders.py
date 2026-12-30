@@ -103,14 +103,6 @@ def _call_and_validate(prompt: str, schema: type[BaseModel], max_attempts: int =
 
 # ---------------- Public grader functions ----------------
 
-def grade_relevance(query: str, passage: str) -> RelevanceVerdict:
-    """Is this passage relevant to the query? Defaults to 'no' on parse failure
-    (safer to drop a maybe-relevant chunk than to include noise)."""
-    prompt = prompts.DOC_RELEVANCE_PROMPT.format(query=query, passage=passage)
-    verdict = _call_and_validate(prompt, RelevanceVerdict)
-    return verdict or RelevanceVerdict(relevant="no", reason="grader parse failure")
-
-
 def grade_grounded(passages: str, answer: str) -> GroundedVerdict:
     """Is the answer supported by the passages? Defaults to 'no' on parse failure
     (safer to regenerate than to pass a possibly-hallucinated answer)."""

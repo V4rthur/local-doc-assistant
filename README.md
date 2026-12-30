@@ -108,7 +108,6 @@ Open the browser tab it prints and start chatting with your documents.
 local-doc-assistant/
 ├── config.yaml                    # All tunable knobs in one place
 ├── requirements.txt
-├── .env.example                   # For any future secrets
 ├── README.md
 │
 ├── data/
@@ -133,7 +132,7 @@ local-doc-assistant/
 │   ├── indexing/
 │   │   ├── __init__.py
 │   │   ├── build_index.py         # CLI: build/rebuild Chroma + BM25
-│   │   └── incremental.py         # Hash-based skip
+│   │   └── manifest.py            # Hash-based skip
 │   ├── retrieval/
 │   │   ├── __init__.py
 │   │   ├── vector.py              # Chroma retriever
@@ -147,8 +146,6 @@ local-doc-assistant/
 │   │   ├── graders.py             # Pydantic-schema graders
 │   │   ├── prompts.py             # All prompt templates
 │   │   └── graph.py               # StateGraph wiring
-│   ├── memory/
-│   │   └── contextualize.py       # Multi-turn query rewriting
 │   ├── audit/
 │   │   └── logger.py              # JSONL audit writer
 │   └── ui/
@@ -156,7 +153,6 @@ local-doc-assistant/
 │
 ├── evals/
 │   ├── golden_qa_full.json        # 30-question hand-crafted golden set
-│   ├── golden_qa_poc.json         # 3-question POC set
 │   └── *.results.json             # RAGAS evaluation outputs
 │
 └── scripts/
@@ -164,7 +160,9 @@ local-doc-assistant/
     ├── pull_models.sh
     ├── run_eval.py                # Runs RAGAS evaluation
     ├── debug_agent.py             # Sanity-check the agent outside Streamlit
-    └── find_topic.py              # Search indexed chunks by keyword
+    ├── find_topic.py              # Search indexed chunks by keyword
+    ├── test_access_control.py     # Shows what each department can retrieve
+    └── test_answer_checks.py      # Offline checks, no Ollama needed
 ```
 
 ---

@@ -7,14 +7,9 @@ models:
 # ==================== INGESTION ====================
 ingestion:
   raw_dir: "data/raw"
-  processed_dir: "data/processed"
-  supported_extensions: [".pdf", ".docx", ".txt"]
-  extract_tables: true              # Uses pdfplumber
-  script_normalization: "latin"     # Convert Cyrillic Uzbek → Latin for consistency
 
 # ==================== CHUNKING ====================
 chunking:
-  strategy: "article_aware"
   chunk_size: 800
   chunk_overlap: 120
   article_patterns:
@@ -50,7 +45,6 @@ indexing:
   chroma_dir: "data/indexes/chroma"
   bm25_path: "data/indexes/bm25/bm25.pkl"
   collection_name: "documents"
-  incremental: true                 # Skip unchanged files by hash
 
 # ==================== RETRIEVAL ====================
 retrieval:
@@ -72,12 +66,3 @@ agent:
 # ==================== AUDIT ====================
 audit:
   log_path: "logs/audit.jsonl"
-  log_queries: true
-  log_sources: true
-
-# ==================== UI ====================
-ui:
-  page_title: "Lokal Hujjat Yordamchisi"
-  show_sources: true
-  show_retry_count: true
-  enable_flag_button: true
